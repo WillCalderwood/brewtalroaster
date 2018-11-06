@@ -15,11 +15,9 @@ app = flask.Flask(__name__)
 
 
 @app.route('/startroast')
-def new_roast_id():
+def startroast():
     roast_id = uuid.uuid4().hex
-    RunRoast(roast_id).start_roast()
-    return
-
+    return RunRoast(roast_id).start_roast()
 
 @app.route('/led')
 def led_control():
@@ -34,20 +32,6 @@ def led_control():
 @app.route('/temp')
 def get_temp():
     return str(RunRoast.get_bean_temp()) + "°C"
-
-
-def run_loop():
-    while 1:
-        time.sleep(1)
-        print("in loop")
-    pass
-
-
-@app.route('/threadtest')
-def threadtest():
-    t = threading.Thread(target=run_loop)
-    t.start()
-    return "returned"
 
 
 if __name__ == '__main__':
@@ -68,6 +52,6 @@ if __name__ == '__main__':
         [(s.connect(("8.8.8.8", 53)), s.getsockname()[0], s.close()) for s in
          [socket.socket(socket.AF_INET, socket.SOCK_DGRAM)]][0][1]]) + ["no IP found"])[0]
 
-    print('http://' + ip + ':5000/threadtest')
+    print('http://' + ip + ':5000/startroast')
 
     app.run('0.0.0.0', 5000, True)
