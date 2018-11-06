@@ -1,12 +1,11 @@
 import errno
 import os
 import socket
-import threading
-import time
+import sys
 import uuid
+
 import RPi.GPIO
 import flask
-import sys
 
 from brewtalroaster.runroast import RunRoast
 from brewtalroaster.settings import BrewtalSettings
@@ -18,6 +17,7 @@ app = flask.Flask(__name__)
 def startroast():
     roast_id = uuid.uuid4().hex
     return RunRoast(roast_id).start_roast()
+
 
 @app.route('/led')
 def led_control():
