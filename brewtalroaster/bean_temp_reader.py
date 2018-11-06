@@ -1,0 +1,22 @@
+import threading
+
+import adafruit_max31865
+import board
+import busio
+import digitalio
+
+# The sensor is not thread safe, so it needs locking while being read
+bean_temp_lock = threading.Lock()
+
+# Set up the sensor ready for reading
+spi = busio.SPI(board.SCLK, MOSI=board.MOSI, MISO=board.MISO)
+cs = digitalio.DigitalInOut(board.D5)
+sensor = adafruit_max31865.MAX31865(spi, cs)
+
+
+def get_bean_temp():
+    bean_temp_lock.acquire()
+    try:
+        return sensor.temperature
+    finally:
+        bean_temp_lock.release()

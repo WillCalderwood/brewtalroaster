@@ -1,19 +1,12 @@
 import threading
 import time
 
-import adafruit_max31865
-import board
-import busio
-import digitalio
-
+from brewtalroaster.bean_temp_reader import get_bean_temp
 from brewtalroaster.settings import BrewtalSettings
 
 
 def is_roast_complete():
     return False
-
-
-bean_temp_lock = threading.Lock()
 
 
 class RunRoast:
@@ -37,17 +30,6 @@ class RunRoast:
         while not is_roast_complete():
             time.sleep(0.2)
             current_time = time.time() - self.roast_start_time
-            temp = self.get_bean_temp()
+            temp = get_bean_temp()
             self.roast_temp_time.append([current_time, temp])
             print('{0:.2f}\t{1:.1f}'.format(current_time, temp))
-
-    @staticmethod
-    def get_bean_temp():
-        bean_temp_lock.acquire()
-        try:
-            spi = busio.SPI(board.SCLK, MOSI=board.MOSI, MISO=board.MISO)
-            cs = digitalio.DigitalInOut(board.D5)
-            sensor = adafruit_max31865.MAX31865(spi, cs)
-            return sensor.temperature
-        finally:
-            bean_temp_lock.release()
