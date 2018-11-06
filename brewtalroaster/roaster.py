@@ -7,6 +7,7 @@ import uuid
 import RPi.GPIO
 import flask
 
+from brewtalroaster import heat_controller, bean_temp_reader
 from brewtalroaster.runroast import RunRoast
 from brewtalroaster.settings import BrewtalSettings
 
@@ -19,26 +20,30 @@ def startroast():
     return RunRoast(roast_id).start_roast()
 
 
-@app.route('/led')
-def led_control():
-    if flask.request.args.get('state') == 'on':
-        RPi.GPIO.output(21, RPi.GPIO.HIGH)
-        return 'on'
+@app.route('/control')
+def heat_control():
+    if flask.request.args.get('state') == 'heaton':
+        heat_controller.HeatController.heat_on()
+        return 'Heat On'
+    elif flask.request.args.get('state') == 'fanon':
+        heat_controller.HeatController.fan_on()
+        return 'Heat Off'
+    elif flask.request.args.get('state') == 'alloff':
+        heat_controller.HeatController.all_off()
+        return 'All off'
     else:
-        RPi.GPIO.output(21, RPi.GPIO.LOW)
-        return 'off'
+        return 'Unknown Command'
 
 
 @app.route('/temp')
 def get_temp():
-    return str(RunRoast.get_bean_temp()) + "°C"
+    return str(bean_temp_reader.get_bean_temp()) + "°C"
 
 
 if __name__ == '__main__':
     print(sys.version_info)
 
     RPi.GPIO.setmode(RPi.GPIO.BCM)
-    RPi.GPIO.setup(21, RPi.GPIO.OUT)
 
     try:
         os.makedirs(os.path.expanduser("~/Brewtal"))
@@ -52,6 +57,9 @@ if __name__ == '__main__':
         [(s.connect(("8.8.8.8", 53)), s.getsockname()[0], s.close()) for s in
          [socket.socket(socket.AF_INET, socket.SOCK_DGRAM)]][0][1]]) + ["no IP found"])[0]
 
+    print('http://' + ip + ':5000/control?state=alloff')
+    print('http://' + ip + ':5000/control?state=heaton')
+    print('http://' + ip + ':5000/control?state=fanon')
     print('http://' + ip + ':5000/startroast')
 
     app.run('0.0.0.0', 5000, True)
