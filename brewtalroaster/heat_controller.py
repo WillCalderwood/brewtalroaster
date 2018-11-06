@@ -9,6 +9,7 @@ heat_controller_lock = threading.Lock()
 
 
 class HeatController:
+    RPi.GPIO.setwarnings(False)
     RPi.GPIO.setmode(RPi.GPIO.BCM)
     RPi.GPIO.setup(gpio_heat_pin, RPi.GPIO.OUT)
     RPi.GPIO.output(gpio_heat_pin, RPi.GPIO.HIGH)
