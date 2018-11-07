@@ -21,7 +21,7 @@ class TemperaturePredictor:
         oldest_state = self.time_states[0]
         time_difference = newest_state.time - oldest_state.time
         if time_difference == 0:
-            return 0
+            return newest_state.temp
 
         temp_difference = newest_state.temp - oldest_state.temp
         change_per_second = temp_difference / time_difference

@@ -50,6 +50,11 @@ if __name__ == '__main__':
     except OSError as e:
         if e.errno != errno.EEXIST:
             raise
+    try:
+        os.makedirs(os.path.expanduser("~/Brewtal/Roasts"))
+    except OSError as e:
+        if e.errno != errno.EEXIST:
+            raise
 
     BrewtalSettings.get()
 
