@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!--suppress SpellCheckingInspection -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -7,13 +8,26 @@
     <style>
         .button {
             background-color: #4CAF50;
-            border: none;
+            border-radius: 10px;
+            border: 2px outset green;
             color: white;
             padding: 15px 25px;
             text-align: center;
-            font-size: 16px;
+            font-size: 30px;
             cursor: pointer;
             min-width: 33%;
+        }
+
+        .temp-button {
+            background-color: #4CAF50;
+            border-radius: 10px;
+            border: 2px outset green;
+            color: white;
+            padding: 15px 25px;
+            text-align: center;
+            font-size: 30px;
+            cursor: pointer;
+            min-width: 99%;
         }
 
         .title {
@@ -24,21 +38,34 @@
 
         .control-grid-container {
             display: grid;
-            grid-template-columns: auto auto;
+            grid-template-columns: 50% 50%;
             background-color: #2196F3;
             padding: 10px;
         }
 
-        .temp-control-grid-container {
-            display: grid;
-            grid-template-columns: auto auto auto auto auto auto auto auto auto auto;
-            background-color: #2196F3;
-            padding: 10px;
+        /* Portrait */
+        @media screen and (orientation: portrait) {
+            .temp-control-grid-container {
+                display: grid;
+                grid-template-columns: 20% 20% 20% 20% 20%;
+                background-color: #2196F3;
+                padding: 10px;
+            }
+        }
+
+        /* Landscape */
+        @media screen and (orientation: landscape) {
+            .temp-control-grid-container {
+                display: grid;
+                grid-template-columns: 10% 10% 10% 10% 10% 10% 10% 10% 10% 10%;
+                background-color: #2196F3;
+                padding: 10px;
+            }
         }
 
         .display-grid-container {
             display: grid;
-            grid-template-columns: auto auto;
+            grid-template-columns: 50% 50%;
             background-color: #2196F3;
             padding: 10px;
         }
@@ -66,16 +93,36 @@
 </div>
 
 <div class="temp-control-grid-container">
-    <div class="display-grid-item"><a href="javascript: roast_control('temp=60')">60</a></div>
-    <div class="display-grid-item"><a href="javascript: roast_control('temp=70')">70</a></div>
-    <div class="display-grid-item"><a href="javascript: roast_control('temp=80')">80</a></div>
-    <div class="display-grid-item"><a href="javascript: roast_control('temp=90')">90</a></div>
-    <div class="display-grid-item"><a href="javascript: roast_control('temp=100')">100</a></div>
-    <div class="display-grid-item"><a href="javascript: roast_control('temp=110')">110</a></div>
-    <div class="display-grid-item"><a href="javascript: roast_control('temp=120')">120</a></div>
-    <div class="display-grid-item"><a href="javascript: roast_control('temp=130')">130</a></div>
-    <div class="display-grid-item"><a href="javascript: roast_control('temp=140')">140</a></div>
-    <div class="display-grid-item"><a href="javascript: roast_control('temp=150')">150</a></div>
+    <div class="display-grid-item">
+        <button class="temp-button" onclick="roast_control('temp=60')">60</button>
+    </div>
+    <div class="display-grid-item">
+        <button class="temp-button" onclick="roast_control('temp=70')">70</button>
+    </div>
+    <div class="display-grid-item">
+        <button class="temp-button" onclick="roast_control('temp=80')">80</button>
+    </div>
+    <div class="display-grid-item">
+        <button class="temp-button" onclick="roast_control('temp=90')">90</button>
+    </div>
+    <div class="display-grid-item">
+        <button class="temp-button" onclick="roast_control('temp=100')">100</button>
+    </div>
+    <div class="display-grid-item">
+        <button class="temp-button" onclick="roast_control('temp=110')">110</button>
+    </div>
+    <div class="display-grid-item">
+        <button class="temp-button" onclick="roast_control('temp=120')">120</button>
+    </div>
+    <div class="display-grid-item">
+        <button class="temp-button" onclick="roast_control('temp=130')">130</button>
+    </div>
+    <div class="display-grid-item">
+        <button class="temp-button" onclick="roast_control('temp=140')">140</button>
+    </div>
+    <div class="display-grid-item">
+        <button class="temp-button" onclick="roast_control('temp=150')">150</button>
+    </div>
 </div>
 
 <div class="display-grid-container">
@@ -95,6 +142,7 @@
 
 </body>
 
+<!--suppress JSUnresolvedVariable -->
 <script>
     function getJson(url, callback) {
         const xhr = new XMLHttpRequest();
@@ -115,7 +163,7 @@
     // noinspection JSUnusedLocalSymbols
     function roast_control(params) {
         getJson('/control?' + params,
-            function (err, data) {
+            function (err) {
                 if (err !== null) {
                     console.error(err)
                 }

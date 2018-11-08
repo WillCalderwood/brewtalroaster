@@ -53,6 +53,3 @@ class RoastDetail:
     def drop_occurred(self, drop_time, drop_temp):
         self.drop_time = drop_time
         self.drop_temp = drop_temp
-
-    def set_target_temp(self, target_temp):
-        self.current_target_temperature = int(target_temp)

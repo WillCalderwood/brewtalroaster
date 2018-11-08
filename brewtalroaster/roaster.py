@@ -53,16 +53,18 @@ def control():
             roast_id = uuid.uuid4().hex
             RunRoast(roast_id, int(target_temp)).start_roast()
 
-        RunRoast.live_roast.set_target_temp(int(target_temp))
+        RunRoast.running_roast.set_target_temp(int(target_temp))
         return '[ok]'
 
     state = flask.request.args.get('state')
     if state is not None:
         if state == 'off':
-            RunRoast.live_roast.set_target_temp(0)
+            RunRoast.running_roast_detail.current_target_temperature = 0
+            if RunRoast.running_roast is not None:
+                RunRoast.running_roast.is_terminated = True
             HeatController.all_off()
         elif state == 'fanon':
-            RunRoast.live_roast.set_target_temp(1)
+            RunRoast.running_roast_detail.current_target_temperature = 0
             HeatController.fan_on()
         return '[ok]'
 

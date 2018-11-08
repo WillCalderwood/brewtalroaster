@@ -32,7 +32,7 @@ class RoastViewer:
     @classmethod
     def get_roast_detail(cls, roastid):
         if roastid == RoastViewer.LIVE_ROAST:
-            json_text = jsonpickle.encode(RunRoast.live_roast)
+            json_text = jsonpickle.encode(RunRoast.running_roast_detail)
         else:
             detail_file = Path(os.path.expanduser("~/Brewtal/Roasts/" + roastid + ".json"))
             file = open(str(detail_file), "r", encoding="utf-8")

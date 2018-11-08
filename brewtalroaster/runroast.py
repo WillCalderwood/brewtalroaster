@@ -9,13 +9,14 @@ from brewtalroaster.temperature_predictor import TemperaturePredictor
 
 
 class RunRoast:
-    live_roast = RoastDetail(None, 0)
+    running_roast_detail = RoastDetail(None, 0)
+    running_roast = None
     current_temp = 0
     last_update = time.time()
 
     @staticmethod
     def is_roast_complete():
-        if RunRoast.live_roast.current_target_temperature == 0:
+        if RunRoast.running_roast is None or RunRoast.running_roast.is_terminated:
             return True
         return False
 
@@ -34,7 +35,9 @@ class RunRoast:
         self.next_offset_update = 0
         self.last_temperature = 0
         self.temp_was_dropping = False
-        RunRoast.live_roast = self.roast_detail
+        self.is_terminated = False
+        RunRoast.running_roast = self
+        RunRoast.running_roast_detail = self.roast_detail
 
     def start_roast(self):
         t = threading.Thread(target=self._run_roast)
@@ -45,7 +48,7 @@ class RunRoast:
         while not RunRoast.is_roast_complete():
             # time.sleep(0.1)
 
-            current_time = time.time() - self.roast_start_time
+            current_time = time.time()
             RunRoast.current_temp = get_bean_temp()
             RunRoast.last_update = time.time()
             actual_target_temp = self.roast_detail.current_target_temperature + self.temp_offset
@@ -83,8 +86,9 @@ class RunRoast:
 
                 # If we've dropped more than 4 degrees after hitting our target temp then we'll assume
                 # we've dropped the beans in
-                if RunRoast.current_temp + 4 < self.roast_detail.current_target_temperature and self.hit_target_temp:
-                    self.roast_detail.drop_occurred(self.suspect_drop_time, self.suspect_drop_temp)
+                if self.roast_detail.drop_time == 0:
+                    if RunRoast.current_temp + 4 < self.roast_detail.current_target_temperature and self.hit_target_temp:
+                        self.roast_detail.drop_occurred(self.suspect_drop_time, self.suspect_drop_temp)
             else:
                 self.temp_was_dropping = False
 
@@ -94,20 +98,21 @@ class RunRoast:
                 HeatController.heat_on()
 
             print('{0:.2f}\t{1:.1f}\t{2:.1f}\t{3:.2f}'
-                  .format(current_time, RunRoast.current_temp, predicted_temp, self.temp_offset))
+                  .format(current_time - self.roast_start_time, RunRoast.current_temp, predicted_temp,
+                          self.temp_offset))
             self.last_temperature = RunRoast.current_temp
 
         HeatController.all_off()
 
     @classmethod
     def live_roast_data(cls):
-        if time.time() - RunRoast.last_update > 1:
+        if time.time() - RunRoast.last_update > 1 or RunRoast.current_temp == 0:
             RunRoast.current_temp = get_bean_temp()
 
-        if RunRoast.live_roast.drop_time == 0:
+        if RunRoast.running_roast_detail.drop_time == 0:
             roast_time = "Not Started"
         else:
-            seconds = time.time() - RunRoast.live_roast.drop_time
+            seconds = time.time() - RunRoast.running_roast_detail.drop_time
             m, s = divmod(seconds, 60)
             h, m = divmod(m, 60)
             roast_time = "%d:%02d:%02d" % (h, m, s)
@@ -118,6 +123,11 @@ class RunRoast:
         "roast_time": "{2}"
         }}""".format(
             RunRoast.current_temp,
-            RunRoast.live_roast.current_target_temperature,
+            RunRoast.running_roast_detail.current_target_temperature,
             roast_time
         )
+
+    def set_target_temp(self, target_temp):
+        self.roast_detail.current_target_temperature = int(target_temp)
+        self.hit_target_temp = False
+        self.temp_offset = 0
