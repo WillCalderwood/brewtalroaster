@@ -7,7 +7,7 @@ from brewtalroaster.roast_time_state import RoastTimeState
 
 
 class RoastDetail:
-    def __init__(self, roast_id):
+    def __init__(self, roast_id, start_temp):
         jsonpickle.set_encoder_options('simplejson', sort_keys=True, indent=4)
         self.roast_id = roast_id
 
@@ -31,8 +31,8 @@ class RoastDetail:
         self.time_state_list = list()
 
         self.roast_profile = list()
-        self.roast_profile.append(RoastTimeState(0, 100))
-        self.current_target_temperature = self.roast_profile[0].temp
+        self.roast_profile.append(RoastTimeState(0, 0))
+        self.current_target_temperature = start_temp
         self._next_chart_data_update = 0
         self.filename = datetime.now().isoformat()[0:19].replace(':', '') + '.json'
 
@@ -49,3 +49,10 @@ class RoastDetail:
         file_content = jsonpickle.encode(self)
         file.write(file_content)
         file.close()
+
+    def drop_occurred(self, drop_time, drop_temp):
+        self.drop_time = drop_time
+        self.drop_temp = drop_temp
+
+    def set_target_temp(self, target_temp):
+        self.current_target_temperature = int(target_temp)
