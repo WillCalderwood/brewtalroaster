@@ -2,10 +2,17 @@
 <!--suppress SpellCheckingInspection -->
 <html lang="en">
 <head>
+    <script src="GetJson.js"></script>
+    <script src="Chart.bundle.js"></script>
+
     <meta charset="UTF-8">
     <title>Brewtal Roaster</title>
 
     <style>
+        html {
+            background-color: #1f0e07;
+        }
+
         .button {
             background-color: #4CAF50;
             border-radius: 10px;
@@ -41,6 +48,11 @@
             grid-template-columns: 50% 50%;
             background-color: #2196F3;
             padding: 10px;
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 400px
         }
 
         /* Portrait */
@@ -140,26 +152,14 @@
     </div>
 </div>
 
+    <div class="chart-container">
+        <canvas id="myChart"></canvas>
+    </div>
+
 </body>
 
 <!--suppress JSUnresolvedVariable -->
 <script>
-    function getJson(url, callback) {
-        const xhr = new XMLHttpRequest();
-        xhr.open('GET', url, true);
-        xhr.responseType = 'json';
-        xhr.onload = function () {
-            const status = xhr.status;
-            if (status === 200) {
-                callback(null, xhr.response);
-            } else {
-                callback(status, xhr.response);
-            }
-        };
-        xhr.send();
-    }
-
-
     // noinspection JSUnusedLocalSymbols
     function roast_control(params) {
         getJson('/control?' + params,
@@ -185,6 +185,78 @@
             });
 
     }
+
+    const ctx = document.getElementById("myChart").getContext('2d');
+    const myChart = new Chart(ctx, {
+        type: 'scatter',
+        data: {
+            datasets: [
+                {
+                    label: 'Target Temperature',
+                    backgroundColor: [
+                        'rgba(0, 255, 0, 0)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 0, 0, 0.3)'
+                    ],
+                    borderWidth: 2,
+                    showLine: true,
+                    pointRadius: 0
+                },
+                {
+                    label: 'Actual Temperature',
+                    backgroundColor: [
+                        'rgba(0, 255, 0, 0)'
+                    ],
+                    borderColor: [
+                        'rgba(0, 255, 255, 1)'
+                    ],
+                    borderWidth: 2,
+                    showLine: true,
+                    pointRadius: 0
+                }
+
+            ]
+        },
+        options: {
+            animation: {
+                duration: 0, // general animation time
+            },
+            scales: {
+                yAxes: [{
+                    ticks: {
+                        //beginAtZero: true
+                    }
+                }]
+            },
+            maintainAspectRatio: false,
+            responsive: true
+        }
+    });
+
+
+    function addData(chart, label, data) {
+        chart.data.datasets[0].data.push({x: label, y: data});
+        chart.update();
+    }
+
+    function GetChartData() {
+        getJson('http://192.168.1.115:5000/roastdetail?roastid=2018-11-08T140938',
+            function (err, data) {
+                if (err !== null) {
+                    console.error(err)
+                } else {
+                    // noinspection JSUnresolvedVariable
+                    data.time_state_list.forEach((item) => {
+                        // noinspection JSUnresolvedVariable
+                        addData(myChart, item.time, item.temp)
+                    })
+
+                }
+            });
+    }
+
+    GetChartData();
 
     refreshTemp();
     setInterval(refreshTemp, 250);

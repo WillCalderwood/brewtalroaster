@@ -8,25 +8,23 @@ import uuid
 import RPi.GPIO
 import flask
 
-from brewtalroaster import bean_temp_reader
 from brewtalroaster.heat_controller import HeatController
 from brewtalroaster.roast_viewer import RoastViewer
 from brewtalroaster.runroast import RunRoast
 from brewtalroaster.settings import BrewtalSettings
 
-app = flask.Flask(__name__)
+app = flask.Flask(__name__, static_url_path='')
 
 
-@app.route('/ui')
-def ui():
-    file_to_send = flask.send_file("html/ui.html")
+@app.route('/html/<path:path>')
+def send_js(path):
+    return flask.send_from_directory('html', path)
+
+
+@app.route('/test')
+def test():
+    file_to_send = flask.send_file("html/charttest.html")
     return file_to_send
-
-
-@app.route('/startroast')
-def startroast():
-    roast_id = uuid.uuid4().hex
-    return RunRoast(roast_id).start_roast()
 
 
 @app.route('/listroasts')
@@ -69,11 +67,6 @@ def control():
         return '[ok]'
 
     return '[ok]'
-
-
-@app.route('/temp')
-def get_temp():
-    return "[" + str(bean_temp_reader.get_bean_temp()) + "]"
 
 
 if __name__ == '__main__':

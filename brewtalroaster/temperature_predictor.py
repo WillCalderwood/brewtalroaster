@@ -15,7 +15,8 @@ class TemperaturePredictor:
 
         newest_state = self.time_states[len(self.time_states) - 1]
 
-        while self.time_states[0].time < newest_state.time - self.seconds_to_use:
+        while self.time_states[0].time < newest_state.time - self.seconds_to_use \
+                and len(self.time_states) > 2:
             self.time_states.pop(0)
 
         oldest_state = self.time_states[0]
