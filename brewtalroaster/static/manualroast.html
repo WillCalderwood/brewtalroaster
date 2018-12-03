@@ -181,7 +181,8 @@
         getJson('/liveroastdata',
             function (err, data) {
                 if (err !== null) {
-                    console.error(err)
+                    console.error(err);
+                    setTimeout(refreshTemp, 333);
                 } else {
                     document.getElementById("temp-display").innerHTML =
                         parseFloat(data.current_temp).toFixed(1) + '&deg;C';
@@ -194,8 +195,9 @@
                             addData(myChart, item.time - data.drop_time, item.temp);
                             lastItemAddedTime = item.time;
                         }
-                    })
+                    });
 
+                    setTimeout(refreshTemp, 333);
                     // const seconds = parseFloat(data.seconds);
                     //
                     // if (seconds > 0)
@@ -283,7 +285,6 @@
     // GetChartData();
 
     refreshTemp();
-    setInterval(refreshTemp, 250);
 </script>
 
 </html>

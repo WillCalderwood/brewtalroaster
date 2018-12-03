@@ -103,9 +103,9 @@ class RunRoast:
             elif predicted_temp < actual_target_temp and HeatController.state != HeatController.HEAT_ON:
                 HeatController.heat_on()
 
-            # print('{0:.2f}\t{1:.1f}\t{2:.1f}\t{3:.2f}'
-            #       .format(current_time - self.roast_start_time, RunRoast.current_temp, predicted_temp,
-            #               self.temp_offset))
+            print('{0:.2f}\t{1:.1f}\t{2:.1f}\t{3:.2f}\t{4}'
+                  .format(current_time - self.roast_start_time, RunRoast.current_temp, predicted_temp,
+                          self.temp_offset, threading.active_count()))
             self.last_temperature = RunRoast.current_temp
 
         HeatController.all_off()
@@ -144,4 +144,5 @@ class RunRoast:
     def set_target_temp(self, target_temp):
         self.roast_detail.current_target_temperature = int(target_temp)
         self.hit_target_temp = False
-        self.temp_offset = 0
+        # We'll aim slightly high to ensure we hit our target temperature
+        self.temp_offset = target_temp * 0.01
