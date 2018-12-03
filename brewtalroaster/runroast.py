@@ -1,6 +1,8 @@
 import threading
 import time
 
+import jsonpickle as jsonpickle
+
 from brewtalroaster.bean_temp_reader import get_bean_temp
 from brewtalroaster.heat_controller import HeatController
 from brewtalroaster.roast_detail import RoastDetail
@@ -43,6 +45,10 @@ class RunRoast:
         t = threading.Thread(target=self._run_roast)
         t.start()
         return str(self.roast_id)
+
+    def trigger_drop(self):
+        self.roast_detail.drop_occurred(time.time(), RunRoast.current_temp)
+        return None
 
     def _run_roast(self):
         while not RunRoast.is_roast_complete():
@@ -97,9 +103,9 @@ class RunRoast:
             elif predicted_temp < actual_target_temp and HeatController.state != HeatController.HEAT_ON:
                 HeatController.heat_on()
 
-            print('{0:.2f}\t{1:.1f}\t{2:.1f}\t{3:.2f}'
-                  .format(current_time - self.roast_start_time, RunRoast.current_temp, predicted_temp,
-                          self.temp_offset))
+            # print('{0:.2f}\t{1:.1f}\t{2:.1f}\t{3:.2f}'
+            #       .format(current_time - self.roast_start_time, RunRoast.current_temp, predicted_temp,
+            #               self.temp_offset))
             self.last_temperature = RunRoast.current_temp
 
         HeatController.all_off()
@@ -111,20 +117,28 @@ class RunRoast:
 
         if RunRoast.running_roast_detail.drop_time == 0:
             roast_time = "Not Started"
+            drop_time = 0
+            chart_data = []
         else:
             seconds = time.time() - RunRoast.running_roast_detail.drop_time
             m, s = divmod(seconds, 60)
             h, m = divmod(m, 60)
             roast_time = "%d:%02d:%02d" % (h, m, s)
+            drop_time = RunRoast.running_roast_detail.drop_time
+            chart_data = RunRoast.running_roast_detail.time_state_list
 
         return """{{
         "current_temp": {0:.1f},
         "target_temp": {1:.1f},
-        "roast_time": "{2}"
+        "roast_time": "{2}",
+        "drop_time": "{3}",
+        "time_temps": {4}
         }}""".format(
             RunRoast.current_temp,
             RunRoast.running_roast_detail.current_target_temperature,
-            roast_time
+            roast_time,
+            drop_time,
+            jsonpickle.encode(chart_data, unpicklable=False)
         )
 
     def set_target_temp(self, target_temp):

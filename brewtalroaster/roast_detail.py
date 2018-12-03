@@ -1,6 +1,7 @@
 import os
 from datetime import datetime
 from pathlib import Path
+
 import jsonpickle
 
 from brewtalroaster.roast_time_state import RoastTimeState
@@ -53,3 +54,5 @@ class RoastDetail:
     def drop_occurred(self, drop_time, drop_temp):
         self.drop_time = drop_time
         self.drop_temp = drop_temp
+        while len(self.time_state_list) > 0 and self.time_state_list[0].time < self.drop_time:
+            self.time_state_list.pop(0)

@@ -46,16 +46,20 @@ def liveroastdata():
 def control():
     target_temp = flask.request.args.get('temp')
     if target_temp is not None:
+        print("Setting temp " + target_temp)
+
         # If there is no roast running then we'll start a roast
         if RunRoast.is_roast_complete():
             roast_id = uuid.uuid4().hex
             RunRoast(roast_id, int(target_temp)).start_roast()
 
         RunRoast.running_roast.set_target_temp(int(target_temp))
-        return '[ok]'
+        return '{"ok"}'
 
     state = flask.request.args.get('state')
     if state is not None:
+        print("Setting state " + state)
+
         if state == 'off':
             RunRoast.running_roast_detail.current_target_temperature = 0
             if RunRoast.running_roast is not None:
@@ -64,9 +68,12 @@ def control():
         elif state == 'fanon':
             RunRoast.running_roast_detail.current_target_temperature = 0
             HeatController.fan_on()
-        return '[ok]'
+        elif state == 'drop':
+            if RunRoast.running_roast is not None:
+                RunRoast.running_roast.trigger_drop()
+        return '{"ok"}'
 
-    return '[ok]'
+    return '{"ok"}'
 
 
 if __name__ == '__main__':
@@ -99,6 +106,6 @@ if __name__ == '__main__':
     print('http://' + ip + ':5000/listroasts')
     print('http://' + ip + ':5000/roastdetail?roastid=live_roast')
     print('http://' + ip + ':5000/test2')
-    print('http://' + ip + ':5000/ui')
+    print('http://' + ip + ':5000/manualroast.html')
 
-    app.run('0.0.0.0', 5000, True)
+    app.run('0.0.0.0', 5000, False, threaded=True)
