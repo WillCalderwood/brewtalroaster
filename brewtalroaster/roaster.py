@@ -39,7 +39,8 @@ def roastdetail():
 
 @app.route('/liveroastdata')
 def liveroastdata():
-    return RunRoast.live_roast_data()
+    chart_from_time = flask.request.args.get('charttime')
+    return RunRoast.live_roast_data(chart_from_time)
 
 
 @app.route('/control')

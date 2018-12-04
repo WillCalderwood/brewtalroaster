@@ -111,6 +111,9 @@
 
 <div class="temp-control-grid-container">
     <div class="display-grid-item">
+        <button class="temp-button" onclick="roast_control('temp=130')">130</button>
+    </div>
+    <div class="display-grid-item">
         <button class="temp-button" onclick="roast_control('temp=140')">140</button>
     </div>
     <div class="display-grid-item">
@@ -136,9 +139,6 @@
     </div>
     <div class="display-grid-item">
         <button class="temp-button" onclick="roast_control('temp=220')">220</button>
-    </div>
-    <div class="display-grid-item">
-        <button class="temp-button" onclick="roast_control('temp=230')">230</button>
     </div>
 </div>
 
@@ -178,7 +178,7 @@
     }
 
     function refreshTemp() {
-        getJson('/liveroastdata',
+        getJson('/liveroastdata?charttime=' + lastItemAddedTime,
             function (err, data) {
                 if (err !== null) {
                     console.error(err);

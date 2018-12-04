@@ -67,9 +67,11 @@ class RunRoast:
             predicted_temp = self.temp_predictor.get_prediction(10)
 
             if RunRoast.current_temp >= self.roast_detail.current_target_temperature:
-                self.hit_target_temp = True
+                if not self.hit_target_temp:
+                    self.hit_target_temp = True
+                    self.temp_offset = 0
 
-            # We use an offset to try to prevent us overshooting the target temperature
+                    # We use an offset to try to prevent us overshooting the target temperature
             # This will update depending on our temp relative to target
             if self.hit_target_temp and self.next_offset_update < current_time:
                 temp_difference = RunRoast.current_temp - actual_target_temp
@@ -111,7 +113,12 @@ class RunRoast:
         HeatController.all_off()
 
     @classmethod
-    def live_roast_data(cls):
+    def live_roast_data(cls, chart_from_time):
+        try:
+            chart_from_time_float = float(chart_from_time)
+        except (ValueError, TypeError):
+            chart_from_time_float = 0
+
         if time.time() - RunRoast.last_update > 1 or RunRoast.current_temp == 0:
             RunRoast.current_temp = get_bean_temp()
 
@@ -125,7 +132,10 @@ class RunRoast:
             h, m = divmod(m, 60)
             roast_time = "%d:%02d:%02d" % (h, m, s)
             drop_time = RunRoast.running_roast_detail.drop_time
-            chart_data = RunRoast.running_roast_detail.time_state_list
+            chart_data = list()
+            for value in RunRoast.running_roast_detail.time_state_list:
+                if value.time + 0.1 >= chart_from_time_float:
+                    chart_data.append(value)
 
         return """{{
         "current_temp": {0:.1f},

@@ -9,7 +9,7 @@ from brewtalroaster.roast_time_state import RoastTimeState
 
 class RoastDetail:
     def __init__(self, roast_id, start_temp):
-        jsonpickle.set_encoder_options('simplejson', sort_keys=True, indent=4)
+        jsonpickle.set_encoder_options('simplejson', sort_keys=False, indent=0)
         self.roast_id = roast_id
 
         self.start_time = 0
