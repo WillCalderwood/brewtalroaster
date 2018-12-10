@@ -57,6 +57,12 @@ def control():
         RunRoast.running_roast.set_target_temp(int(target_temp))
         return '{"ok"}'
 
+    adjustment = flask.request.args.get('adj')
+    if adjustment is not None:
+        if not RunRoast.is_roast_complete():
+            RunRoast.running_roast.set_target_temp(
+                RunRoast.running_roast_detail.current_target_temperature + int(adjustment))
+
     state = flask.request.args.get('state')
     if state is not None:
         print("Setting state " + state)

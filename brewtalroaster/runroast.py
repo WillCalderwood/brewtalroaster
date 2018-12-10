@@ -3,7 +3,7 @@ import time
 
 import jsonpickle as jsonpickle
 
-from brewtalroaster.bean_temp_reader import get_bean_temp
+from brewtalroaster.bean_temp_reader import BeanTempReader
 from brewtalroaster.heat_controller import HeatController
 from brewtalroaster.roast_detail import RoastDetail
 from brewtalroaster.settings import BrewtalSettings
@@ -55,7 +55,7 @@ class RunRoast:
             # time.sleep(0.1)
 
             current_time = time.time()
-            RunRoast.current_temp = get_bean_temp()
+            RunRoast.current_temp = BeanTempReader.get_bean_temp()
             RunRoast.last_update = time.time()
             actual_target_temp = self.roast_detail.current_target_temperature + self.temp_offset
 
@@ -92,10 +92,10 @@ class RunRoast:
 
                 self.temp_was_dropping = True
 
-                # If we've dropped more than 4 degrees after hitting our target temp then we'll assume
+                # If we've dropped more than 6% degrees after hitting our target temp then we'll assume
                 # we've dropped the beans in
                 if self.roast_detail.drop_time == 0:
-                    if RunRoast.current_temp + 4 < self.roast_detail.current_target_temperature and self.hit_target_temp:
+                    if RunRoast.current_temp < self.roast_detail.current_target_temperature * 0.94 and self.hit_target_temp:
                         self.roast_detail.drop_occurred(self.suspect_drop_time, self.suspect_drop_temp)
             else:
                 self.temp_was_dropping = False
@@ -120,7 +120,7 @@ class RunRoast:
             chart_from_time_float = 0
 
         if time.time() - RunRoast.last_update > 1 or RunRoast.current_temp == 0:
-            RunRoast.current_temp = get_bean_temp()
+            RunRoast.current_temp = BeanTempReader.get_bean_temp()
 
         if RunRoast.running_roast_detail.drop_time == 0:
             roast_time = "Not Started"
@@ -155,4 +155,4 @@ class RunRoast:
         self.roast_detail.current_target_temperature = int(target_temp)
         self.hit_target_temp = False
         # We'll aim slightly high to ensure we hit our target temperature
-        self.temp_offset = target_temp * 0.01
+        self.temp_offset = target_temp * 0.03
