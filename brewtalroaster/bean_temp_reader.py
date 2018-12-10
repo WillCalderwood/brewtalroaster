@@ -22,6 +22,20 @@ class BeanTempReader:
         successfully_acquired = bean_temp_lock.acquire(False)
         if successfully_acquired:
             try:
+                faults = sensor.fault
+                if faults[0]:
+                    raise Exception('highthresh temp sensor fault')
+                if faults[0]:
+                    raise Exception('lowthresh temp sensor fault')
+                if faults[0]:
+                    raise Exception('refinlow temp sensor fault')
+                if faults[0]:
+                    raise Exception('refinhigh temp sensor fault')
+                if faults[0]:
+                    raise Exception('rtdinlow temp sensor fault')
+                if faults[0]:
+                    raise Exception('ovuv temp sensor fault')
+
                 BeanTempReader._last_temp_read = sensor.temperature
             finally:
                 bean_temp_lock.release()
