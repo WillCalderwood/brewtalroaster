@@ -54,9 +54,9 @@ class RunRoast:
         while not RunRoast.is_roast_complete():
             # time.sleep(0.1)
 
-            current_time = time.time()
             RunRoast.current_temp = BeanTempReader.get_bean_temp()
-            RunRoast.last_update = time.time()
+            current_time = time.time()
+            RunRoast.last_update = current_time
             actual_target_temp = self.roast_detail.current_target_temperature + self.temp_offset
 
             if 500 > RunRoast.current_temp > 0:
