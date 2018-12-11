@@ -105,14 +105,18 @@ class RunRoast:
             else:
                 self.temp_was_dropping = False
 
+            state_change = ""
+
             if predicted_temp >= actual_target_temp and HeatController.state != HeatController.FAN_ON:
                 HeatController.fan_on()
+                state_change = "heat off"
             elif predicted_temp < actual_target_temp and HeatController.state != HeatController.HEAT_ON:
                 HeatController.heat_on()
+                state_change = "heat on"
 
-            print('{0:.2f}\t{1:.1f}\t{2:.1f}\t{3:.2f}\t{4}'
+            print('{0:.2f}\t{1:.1f}\t{2:.1f}\t{3:.2f}\t{4}\t{5}'
                   .format(current_time - self.roast_start_time, RunRoast.current_temp, predicted_temp,
-                          self.temp_offset, threading.active_count()))
+                          self.temp_offset, actual_target_temp, state_change))
             self.last_temperature = RunRoast.current_temp
 
         HeatController.all_off()
