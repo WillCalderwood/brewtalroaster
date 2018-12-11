@@ -1,4 +1,5 @@
 import threading
+import time
 
 import adafruit_max31865
 import board
@@ -22,21 +23,28 @@ class BeanTempReader:
         successfully_acquired = bean_temp_lock.acquire(False)
         if successfully_acquired:
             try:
-                faults = sensor.fault
-                if faults[0]:
-                    raise Exception('highthresh temp sensor fault')
-                if faults[0]:
-                    raise Exception('lowthresh temp sensor fault')
-                if faults[0]:
-                    raise Exception('refinlow temp sensor fault')
-                if faults[0]:
-                    raise Exception('refinhigh temp sensor fault')
-                if faults[0]:
-                    raise Exception('rtdinlow temp sensor fault')
-                if faults[0]:
-                    raise Exception('ovuv temp sensor fault')
+                no_fault = False
+                temperature = 0
+                # We'll try to read the temperature 10 times. We're getting intermittent faults
+                for i in range(10):
+                    temperature = sensor.temperature
+                    faults = sensor.fault
+                    no_fault = True
+                    for f in range(0, 5):
+                        if faults[f]:
+                            print('{0} temp sensor fault {1}'.format(str(int(time.time())), f))
+                            no_fault = False
 
-                BeanTempReader._last_temp_read = sensor.temperature
+                    if no_fault:
+                        if i > 0:
+                            print('Read on attempt {0}'.format(i))
+                        break
+
+                if no_fault:
+                    BeanTempReader._last_temp_read = temperature
+                else:
+                    return 500
+
             finally:
                 bean_temp_lock.release()
 

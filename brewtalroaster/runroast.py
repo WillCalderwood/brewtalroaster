@@ -59,8 +59,13 @@ class RunRoast:
             RunRoast.last_update = time.time()
             actual_target_temp = self.roast_detail.current_target_temperature + self.temp_offset
 
-            self.roast_detail.add_time_state(current_time, RunRoast.current_temp)
-            self.temp_predictor.add_reading(current_time, RunRoast.current_temp)
+            if 500 > RunRoast.current_temp > 0:
+                self.roast_detail.add_time_state(current_time, RunRoast.current_temp)
+                self.temp_predictor.add_reading(current_time, RunRoast.current_temp)
+            elif HeatController.state != HeatController.FAN_ON:
+                # If the reading looks like an error then we'll cut the heat
+                HeatController.fan_on()
+                continue
 
             # We'll take our predicted temp in 10 seconds as the assumed actual temp
             # to take account of lag in the temperature probe
