@@ -1,8 +1,8 @@
-from brewtalroaster import roaster
+import os
 
 if __name__ == "__main__":
-    roaster.py
+    # subprocess.call('roaster.py', shell=True)
     # roster
     # # Change the working directory to the current path
-    # os.chdir(os.path.dirname(os.path.abspath(__file__)))
-    # exec(open('roaster.py').read())
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    exec(open('roaster.py').read())
