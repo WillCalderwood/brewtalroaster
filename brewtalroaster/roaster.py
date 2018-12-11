@@ -16,6 +16,41 @@ from brewtalroaster.settings import BrewtalSettings
 app = flask.Flask(__name__, static_url_path='')
 
 
+def run():
+    print(sys.version_info)
+
+    RPi.GPIO.setmode(RPi.GPIO.BCM)
+
+    log = logging.getLogger('werkzeug')
+    log.setLevel(logging.ERROR)
+
+    try:
+        os.makedirs(os.path.expanduser("~/Brewtal"))
+    except OSError as e:
+        if e.errno != errno.EEXIST:
+            raise
+    try:
+        os.makedirs(os.path.expanduser("~/Brewtal/Roasts"))
+    except OSError as e:
+        if e.errno != errno.EEXIST:
+            raise
+
+    BrewtalSettings.get()
+
+    ip = (([ip for ip in socket.gethostbyname_ex(socket.gethostname())[2] if not ip.startswith("127.")] or [
+        [(s.connect(("8.8.8.8", 53)), s.getsockname()[0], s.close()) for s in
+         [socket.socket(socket.AF_INET, socket.SOCK_DGRAM)]][0][1]]) + ["no IP found"])[0]
+
+    RoastViewer.base_url = 'http://' + ip + ':5000/'
+    print('http://' + ip + ':5000/startroast')
+    print('http://' + ip + ':5000/listroasts')
+    print('http://' + ip + ':5000/roastdetail?roastid=live_roast')
+    print('http://' + ip + ':5000/test2')
+    print('http://' + ip + ':5000/manualroast.html')
+
+    app.run('0.0.0.0', 5000, False, threaded=True)
+
+
 @app.route('/html/<path:path>')
 def send_js(path):
     return flask.send_from_directory('html', path)
@@ -82,37 +117,36 @@ def control():
 
     return '{"ok"}'
 
-
-if __name__ == '__main__':
-    print(sys.version_info)
-
-    RPi.GPIO.setmode(RPi.GPIO.BCM)
-
-    log = logging.getLogger('werkzeug')
-    log.setLevel(logging.ERROR)
-
-    try:
-        os.makedirs(os.path.expanduser("~/Brewtal"))
-    except OSError as e:
-        if e.errno != errno.EEXIST:
-            raise
-    try:
-        os.makedirs(os.path.expanduser("~/Brewtal/Roasts"))
-    except OSError as e:
-        if e.errno != errno.EEXIST:
-            raise
-
-    BrewtalSettings.get()
-
-    ip = (([ip for ip in socket.gethostbyname_ex(socket.gethostname())[2] if not ip.startswith("127.")] or [
-        [(s.connect(("8.8.8.8", 53)), s.getsockname()[0], s.close()) for s in
-         [socket.socket(socket.AF_INET, socket.SOCK_DGRAM)]][0][1]]) + ["no IP found"])[0]
-
-    RoastViewer.base_url = 'http://' + ip + ':5000/'
-    print('http://' + ip + ':5000/startroast')
-    print('http://' + ip + ':5000/listroasts')
-    print('http://' + ip + ':5000/roastdetail?roastid=live_roast')
-    print('http://' + ip + ':5000/test2')
-    print('http://' + ip + ':5000/manualroast.html')
-
-    app.run('0.0.0.0', 5000, False, threaded=True)
+# if __name__ == '__main__':
+#     print(sys.version_info)
+#
+#     RPi.GPIO.setmode(RPi.GPIO.BCM)
+#
+#     log = logging.getLogger('werkzeug')
+#     log.setLevel(logging.ERROR)
+#
+#     try:
+#         os.makedirs(os.path.expanduser("~/Brewtal"))
+#     except OSError as e:
+#         if e.errno != errno.EEXIST:
+#             raise
+#     try:
+#         os.makedirs(os.path.expanduser("~/Brewtal/Roasts"))
+#     except OSError as e:
+#         if e.errno != errno.EEXIST:
+#             raise
+#
+#     BrewtalSettings.get()
+#
+#     ip = (([ip for ip in socket.gethostbyname_ex(socket.gethostname())[2] if not ip.startswith("127.")] or [
+#         [(s.connect(("8.8.8.8", 53)), s.getsockname()[0], s.close()) for s in
+#          [socket.socket(socket.AF_INET, socket.SOCK_DGRAM)]][0][1]]) + ["no IP found"])[0]
+#
+#     RoastViewer.base_url = 'http://' + ip + ':5000/'
+#     print('http://' + ip + ':5000/startroast')
+#     print('http://' + ip + ':5000/listroasts')
+#     print('http://' + ip + ':5000/roastdetail?roastid=live_roast')
+#     print('http://' + ip + ':5000/test2')
+#     print('http://' + ip + ':5000/manualroast.html')
+#
+#     app.run('0.0.0.0', 5000, False, threaded=True)
