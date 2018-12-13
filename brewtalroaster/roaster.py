@@ -3,7 +3,6 @@ import logging
 import os
 import socket
 import sys
-import uuid
 
 import RPi.GPIO
 import flask
@@ -46,7 +45,7 @@ def run():
     print('http://' + ip + ':5000/listroasts')
     print('http://' + ip + ':5000/roastdetail?roastid=live_roast')
     print('http://' + ip + ':5000/test2')
-    print('http://' + ip + ':5000/manualroast.html')
+    print('http://' + ip + ':5000/autoroast.html?roastdetail=0-220$1-190$420-220$500-0$600-0')
 
     app.run('0.0.0.0', 5000, False, threaded=True)
 
@@ -78,6 +77,12 @@ def liveroastdata():
     return RunRoast.live_roast_data(chart_from_time)
 
 
+@app.route('/targettemps')
+def set_target_temps():
+    roast_detail = flask.request.args.get('roastdetail')
+    return RunRoast.set_target_temps(roast_detail)
+
+
 @app.route('/control')
 def control():
     target_temp = flask.request.args.get('temp')
@@ -86,8 +91,7 @@ def control():
 
         # If there is no roast running then we'll start a roast
         if RunRoast.is_roast_complete():
-            roast_id = uuid.uuid4().hex
-            RunRoast(roast_id, int(target_temp)).start_roast()
+            RunRoast(int(target_temp)).start_roast()
 
         RunRoast.running_roast.set_target_temp(int(target_temp))
         return '{"ok"}'
@@ -113,6 +117,9 @@ def control():
         elif state == 'drop':
             if RunRoast.running_roast is not None:
                 RunRoast.running_roast.trigger_drop()
+        elif state == 'autoroast':
+            if RunRoast.running_roast is None:
+                RunRoast.start_auto_roast()
         return '{"ok"}'
 
     return '{"ok"}'

@@ -25,18 +25,6 @@
             min-width: 33%;
         }
 
-        .temp-button {
-            background-color: #4CAF50;
-            border-radius: 10px;
-            border: 2px outset green;
-            color: white;
-            padding: 15px 25px;
-            text-align: center;
-            font-size: 30px;
-            cursor: pointer;
-            min-width: 99%;
-        }
-
         .title {
             font-size: 30px;
             text-align: center;
@@ -45,34 +33,16 @@
 
         .control-grid-container {
             display: grid;
-            grid-template-columns: 50% 50%;
+            grid-template-columns: 33.3% 33.3% 33.3%;
             background-color: #2196F3;
             padding: 10px;
         }
 
         .chart-container {
             width: 100%;
-            height: 400px
-        }
-
-        /* Portrait */
-        @media screen and (orientation: portrait) {
-            .temp-control-grid-container {
-                display: grid;
-                grid-template-columns: 20% 20% 20% 20% 20%;
-                background-color: #2196F3;
-                padding: 10px;
-            }
-        }
-
-        /* Landscape */
-        @media screen and (orientation: landscape) {
-            .temp-control-grid-container {
-                display: grid;
-                grid-template-columns: 10% 10% 10% 10% 10% 10% 10% 10% 10% 10%;
-                background-color: #2196F3;
-                padding: 10px;
-            }
+            height: 400px;
+            background-color: rgba(255, 255, 255, 1);
+            margin-top: 5px;
         }
 
         .display-grid-container {
@@ -100,40 +70,10 @@
         <button class="button" onclick="roast_control('state=off')">Off</button>
     </div>
     <div class="display-grid-item">
-        <button class="button" onclick="roast_control('state=fanon')">Fan Only</button>
-    </div>
-</div>
-
-<div class="temp-control-grid-container">
-    <div class="display-grid-item">
-        <button class="temp-button" onclick="roast_control('temp=60')">60</button>
+        <button class="button" onclick="roast_control('state=autoroast')">Start</button>
     </div>
     <div class="display-grid-item">
-        <button class="temp-button" onclick="roast_control('temp=70')">70</button>
-    </div>
-    <div class="display-grid-item">
-        <button class="temp-button" onclick="roast_control('temp=80')">80</button>
-    </div>
-    <div class="display-grid-item">
-        <button class="temp-button" onclick="roast_control('temp=90')">90</button>
-    </div>
-    <div class="display-grid-item">
-        <button class="temp-button" onclick="roast_control('temp=100')">100</button>
-    </div>
-    <div class="display-grid-item">
-        <button class="temp-button" onclick="roast_control('temp=110')">110</button>
-    </div>
-    <div class="display-grid-item">
-        <button class="temp-button" onclick="roast_control('temp=120')">120</button>
-    </div>
-    <div class="display-grid-item">
-        <button class="temp-button" onclick="roast_control('temp=130')">130</button>
-    </div>
-    <div class="display-grid-item">
-        <button class="temp-button" onclick="roast_control('temp=140')">140</button>
-    </div>
-    <div class="display-grid-item">
-        <button class="temp-button" onclick="roast_control('temp=150')">150</button>
+        <button class="button" onclick="roast_control('state=drop')">Drop</button>
     </div>
 </div>
 
@@ -160,6 +100,8 @@
 
 <!--suppress JSUnresolvedVariable -->
 <script>
+    let lastItemAddedTime = 0;
+
     // noinspection JSUnusedLocalSymbols
     function roast_control(params) {
         getJson('/control?' + params,
@@ -170,17 +112,47 @@
             });
     }
 
-    function refreshTemp() {
-        getJson('/liveroastdata',
+    function send_target_temps() {
+        const url = new URL(window.location.href);
+        console.log(url.searchParams.get("roastdetail"));
+        const roast_detail = url.searchParams.get("roastdetail");
+        getJson('/targettemps?roastdetail=' + roast_detail,
             function (err, data) {
                 if (err !== null) {
                     console.error(err)
+                } else {
+                    data.forEach((item) => {
+                        addTargetTempData(myChart, item.time, item.temp);
+                    });
+                }
+            });
+    }
+
+    function refreshTemp() {
+        getJson('/liveroastdata?charttime=' + lastItemAddedTime,
+            function (err, data) {
+                if (err !== null) {
+                    console.error(err);
+                    setTimeout(refreshTemp, 333);
                 } else {
                     document.getElementById("temp-display").innerHTML =
                         parseFloat(data.current_temp).toFixed(1) + '&deg;C';
                     document.getElementById("target-temp-display").innerHTML =
                         parseFloat(data.target_temp).toFixed(1) + '&deg;C';
                     document.getElementById("roast-time-display").innerHTML = data.roast_time;
+
+                    data.time_temps.forEach((item) => {
+                        if (item.time > lastItemAddedTime) {
+                            addCurrentTempData(myChart, item.time - data.drop_time, item.temp);
+                            lastItemAddedTime = item.time;
+                        }
+                    });
+
+                    setTimeout(refreshTemp, 333);
+                    // const seconds = parseFloat(data.seconds);
+                    //
+                    // if (seconds > 0)
+                    //     addData(myChart, seconds, parseFloat(data.current_temp));
                 }
             });
 
@@ -192,18 +164,6 @@
         data: {
             datasets: [
                 {
-                    label: 'Target Temperature',
-                    backgroundColor: [
-                        'rgba(0, 255, 0, 0)'
-                    ],
-                    borderColor: [
-                        'rgba(255, 0, 0, 0.3)'
-                    ],
-                    borderWidth: 2,
-                    showLine: true,
-                    pointRadius: 0
-                },
-                {
                     label: 'Actual Temperature',
                     backgroundColor: [
                         'rgba(0, 255, 0, 0)'
@@ -214,8 +174,20 @@
                     borderWidth: 2,
                     showLine: true,
                     pointRadius: 0
+                },
+                {
+                    label: 'Target Temperature',
+                    steppedLine: true,
+                    backgroundColor: [
+                        'rgba(0, 255, 0, 0)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 0, 0, 0.3)'
+                    ],
+                    borderWidth: 2,
+                    showLine: true,
+                    pointRadius: 0
                 }
-
             ]
         },
         options: {
@@ -225,7 +197,12 @@
             scales: {
                 yAxes: [{
                     ticks: {
-                        //beginAtZero: true
+                        beginAtZero: true
+                    }
+                }],
+                xAxes: [{
+                    ticks: {
+                        beginAtZero: true
                     }
                 }]
             },
@@ -235,31 +212,36 @@
     });
 
 
-    function addData(chart, label, data) {
-        chart.data.datasets[0].data.push({x: label, y: data});
+    function addCurrentTempData(chart, x, y) {
+        chart.data.datasets[0].data.push({x: x, y: y});
         chart.update();
     }
 
-    function GetChartData() {
-        getJson('http://192.168.1.115:5000/roastdetail?roastid=2018-11-08T140938',
-            function (err, data) {
-                if (err !== null) {
-                    console.error(err)
-                } else {
-                    // noinspection JSUnresolvedVariable
-                    data.time_state_list.forEach((item) => {
-                        // noinspection JSUnresolvedVariable
-                        addData(myChart, item.time, item.temp)
-                    })
-
-                }
-            });
+    function addTargetTempData(chart, x, y) {
+        chart.data.datasets[1].data.push({x: x, y: y});
+        chart.update();
     }
 
-    GetChartData();
+    // function GetChartData() {
+    //     getJson('http://192.168.1.115:5000/roastdetail?roastid=2018-11-08T140938',
+    //         function (err, data) {
+    //             if (err !== null) {
+    //                 console.error(err)
+    //             } else {
+    //                 // noinspection JSUnresolvedVariable
+    //                 data.time_state_list.forEach((item) => {
+    //                     // noinspection JSUnresolvedVariable
+    //                     addData(myChart, item.time, item.temp)
+    //                 })
+    //
+    //             }
+    //         });
+    // }
+    //
+    // GetChartData();
 
+    send_target_temps();
     refreshTemp();
-    setInterval(refreshTemp, 250);
 </script>
 
 </html>
