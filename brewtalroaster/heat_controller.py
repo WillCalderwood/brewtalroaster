@@ -12,7 +12,7 @@ class HeatController:
     RPi.GPIO.setwarnings(False)
     RPi.GPIO.setmode(RPi.GPIO.BCM)
     RPi.GPIO.setup(GPIO_HEAT_PIN, RPi.GPIO.OUT)
-    RPi.GPIO.output(GPIO_HEAT_PIN, RPi.GPIO.HIGH)
+    RPi.GPIO.output(GPIO_HEAT_PIN, RPi.GPIO.LOW)
     RPi.GPIO.setup(GPIO_FAN_PIN, RPi.GPIO.OUT)
     RPi.GPIO.output(GPIO_FAN_PIN, RPi.GPIO.HIGH)
 
@@ -27,7 +27,7 @@ class HeatController:
         HeatController._heat_controller_lock.acquire()
         try:
             RPi.GPIO.output(GPIO_FAN_PIN, RPi.GPIO.LOW)
-            RPi.GPIO.output(GPIO_HEAT_PIN, RPi.GPIO.HIGH)
+            RPi.GPIO.output(GPIO_HEAT_PIN, RPi.GPIO.LOW)
             HeatController.state = HeatController.FAN_ON
         finally:
             HeatController._heat_controller_lock.release()
@@ -36,7 +36,7 @@ class HeatController:
     def heat_on(cls):
         HeatController._heat_controller_lock.acquire()
         try:
-            RPi.GPIO.output(GPIO_HEAT_PIN, RPi.GPIO.LOW)
+            RPi.GPIO.output(GPIO_HEAT_PIN, RPi.GPIO.HIGH)
             RPi.GPIO.output(GPIO_FAN_PIN, RPi.GPIO.HIGH)
             HeatController.state = HeatController.HEAT_ON
         finally:
@@ -46,7 +46,7 @@ class HeatController:
     def all_off(cls):
         HeatController._heat_controller_lock.acquire()
         try:
-            RPi.GPIO.output(GPIO_HEAT_PIN, RPi.GPIO.HIGH)
+            RPi.GPIO.output(GPIO_HEAT_PIN, RPi.GPIO.LOW)
             RPi.GPIO.output(GPIO_FAN_PIN, RPi.GPIO.HIGH)
             HeatController.state = HeatController.ALL_OFF
         finally:
