@@ -79,7 +79,7 @@ class RunRoast:
             if RunRoast.current_temp >= self.roast_detail.current_target_temperature:
                 if not self.hit_target_temp:
                     self.hit_target_temp = True
-                    self.temp_offset = 0
+                    self.temp_offset = self.roast_detail.current_target_temperature * 0.015
 
             # We use an offset to try to prevent us overshooting the target temperature
             # This will update depending on our temp relative to target
