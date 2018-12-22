@@ -85,8 +85,9 @@ class RunRoast:
             # This will update depending on our temp relative to target
             if self.hit_target_temp and self.next_offset_update < current_time:
                 temp_difference = RunRoast.current_temp - actual_target_temp
-                self.temp_offset = min((self.temp_offset * 19 - temp_difference) / 20, 3)
-                self.temp_offset = max(self.temp_offset, -3)
+                self.temp_offset = min((self.temp_offset * 19 - temp_difference) / 20,
+                                       self.roast_detail.current_target_temperature / 30)
+                self.temp_offset = max(self.temp_offset, -2)
                 self.next_offset_update = current_time + 1
 
             self._control_heating(actual_target_temp, current_time)
