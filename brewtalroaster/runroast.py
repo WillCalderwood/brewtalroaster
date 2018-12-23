@@ -197,7 +197,8 @@ class RunRoast:
         self.hit_target_temp = False
         # If we're heating up we'll aim slightly high to ensure we hit our target temperature
         if BeanTempReader.get_bean_temp() <= target_temp:
-            self.temp_offset = target_temp * 0.03
+            self.temp_offset = (target_temp - 150) / 20
+            self.temp_offset = self.temp_offset * self.temp_offset
         else:
             self.temp_offset = 0
 
