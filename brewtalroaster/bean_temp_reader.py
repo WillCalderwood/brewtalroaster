@@ -24,16 +24,12 @@ class BeanTempReader:
         try:
             temperature = sensor.temperature
             faults = sensor.fault
-            no_fault = True
             for f in range(0, 6):
                 if faults[f]:
                     print('{0} temp sensor fault {1}'.format(str(int(time.time())), f))
-                    no_fault = False
+                    return 1000
 
-            if no_fault:
-                return temperature
-            else:
-                return 500
+            return temperature
 
         finally:
             bean_temp_lock.release()
