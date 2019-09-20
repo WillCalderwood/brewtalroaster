@@ -68,13 +68,8 @@ class RunRoast:
             RunRoast.last_update = current_time
             actual_target_temp = self.roast_detail.current_target_temperature + self.temp_offset
 
-            if 500 > RunRoast.current_temp > 0:
-                self.roast_detail.add_time_state(current_time, RunRoast.current_temp)
-                self.temp_predictor.add_reading(current_time, RunRoast.current_temp)
-            elif HeatController.state != HeatController.FAN_ON:
-                # If the reading looks like an error then we'll cut the heat
-                HeatController.fan_on()
-                continue
+            self.roast_detail.add_time_state(current_time, RunRoast.current_temp)
+            self.temp_predictor.add_reading(current_time, RunRoast.current_temp)
 
             if RunRoast.current_temp >= self.roast_detail.current_target_temperature:
                 if not self.hit_target_temp:
